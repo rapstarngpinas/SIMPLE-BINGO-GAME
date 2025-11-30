@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Bingo Game</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f8ff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+    }
+
+    h1 {
+        color: #0077b6;
+    }
+
+    table {
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    td {
+        width: 60px;
+        height: 60px;
+        border: 2px solid #0077b6;
+        text-align: center;
+        vertical-align: middle;
+        font-size: 20px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    td.marked {
+        background-color: #90e0ef;
+        color: white;
+        font-weight: bold;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 10px 20px;
+        font-size: 16px;
+        background-color: #0077b6;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #0096c7;
+    }
+
+    #message {
+        margin-top: 15px;
+        font-size: 18px;
+        color: #0077b6;
+    }
+</style>
+</head>
+<body>
+
+<h1>Simple Bingo Game</h1>
+<table id="bingoBoard"></table>
+<button onclick="generateBoard()">New Bingo Board</button>
+<div id="message"></div>
+
+<!-- Clap sound -->
+<audio id="clapSound">
+    <source src="https://www.soundjay.com/human/applause-01.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const size = 5;
+let board = [];
+
+function generateBoard() {
+    board = [];
+    const numbers = Array.from({length: 75}, (_, i) => i + 1);
+    shuffle(numbers);
+
+    const table = document.getElementById('bingoBoard');
+    table.innerHTML = '';
+
+    for (let i = 0; i < size; i++) {
+        const row = [];
+        const tr = document.createElement('tr');
+        for (let j = 0; j < size; j++) {
+            const td = document.createElement('td');
+            if (i === 2 && j === 2) {
+                td.textContent = 'FREE';
+                td.classList.add('marked');
+                row.push('FREE');
+            } else {
+                const num = numbers.pop();
+                td.textContent = num;
+                row.push(num);
+                td.addEventListener('click', () => markCell(td, i, j));
+            }
+            tr.appendChild(td);
+        }
+        board.push(row);
+        table.appendChild(tr);
+    }
+    document.getElementById('message').textContent = '';
+}
+
+function shuffle(array) {
+    for (let i = array.length -1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i+1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+function markCell(cell, i, j) {
+    if (!cell.classList.contains('marked')) {
+        cell.classList.add('marked');
+        board[i][j] = 'X';
+        if (checkBingo()) {
+            document.getElementById('message').textContent = 'Bingo! 🎉';
+            document.getElementById('clapSound').play();
+        }
+    }
+}
+
+function checkBingo() {
+    // Check rows
+    for (let i = 0; i < size; i++) {
+        if (board[i].every(val => val === 'X' || val === 'FREE')) return true;
+    }
+    // Check columns
+    for (let j = 0; j < size; j++) {
+        if (board.every(row => row[j] === 'X' || row[j] === 'FREE')) return true;
+    }
+    // Check diagonals
+    if (board.every((row, i) => row[i] === 'X' || row[i] === 'FREE')) return true;
+    if (board.every((row, i) => row[size - 1 - i] === 'X' || row[size - 1 - i] === 'FREE')) return true;
+
+    return false;
+}
+
+// Generate initial board
+generateBoard();
+</script>
+
+</body>
+</html>
